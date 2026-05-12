@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-form">
+        <div style="text-align:center;margin-bottom:24px;">
+            <span class="nav-logo" style="font-size:24px;padding:4px 12px;">IMDb</span>
+        </div>
+        <h1>Sign in</h1>
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn-auth">Sign in</button>
+        </form>
+
+        <div class="auth-link">
+            New to IMDb? <a href="{{ url_for('register') }}">Create an account</a>
+        </div>
+
+        <div style="margin-top:24px;padding-top:16px;border-top:1px solid #252525;">
+            <p style="text-align:center;font-size:12px;color:#666;">By signing in, you agree to IMDb's Conditions of Use and Privacy Policy.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

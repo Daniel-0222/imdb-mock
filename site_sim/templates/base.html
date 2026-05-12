@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}IMDb{% endblock %} - IMDb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <!-- Logo -->
+            <a href="{{ url_for('index') }}" class="nav-logo">IMDb</a>
+
+            <!-- Menu Button -->
+            <button class="nav-menu-btn" id="navMenuBtn">
+                <span class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+                <span>Menu</span>
+            </button>
+
+            <!-- Search Bar -->
+            <form class="nav-search" action="{{ url_for('search') }}" method="GET">
+                <select class="nav-search-category" name="category" aria-label="Search category">
+                    <option value="all">All</option>
+                    <option value="titles">Titles</option>
+                    <option value="people">People</option>
+                </select>
+                <input type="text" class="nav-search-input" name="q" placeholder="Search IMDb" value="{{ request.args.get('q', '') }}" aria-label="Search IMDb">
+                <button type="submit" class="nav-search-btn" aria-label="Submit search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- IMDbPro -->
+            <a href="#" class="nav-imdbpro">IMDb<span>Pro</span></a>
+
+            <!-- Watchlist -->
+            <a href="{{ url_for('watchlist') }}" class="nav-watchlist">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path>
+                </svg>
+                Watchlist
+                {% if session.get('watchlist') %}
+                <span class="count">{{ session.get('watchlist', [])|length }}</span>
+                {% endif %}
+            </a>
+
+            <!-- Sign In -->
+            {% if session.get('user') %}
+            <a href="{{ url_for('watchlist') }}" class="nav-signin">{{ session['user']['username'] }}</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="nav-signin">Sign In</a>
+            {% endif %}
+
+            <!-- Language -->
+            <button class="nav-lang">
+                EN
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 10l5 5 5-5z"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="main-content" style="padding-bottom:0">
+        {% for category, message in messages %}
+        <div style="background:{% if category == 'error' %}#ff444433{% else %}#4caf5033{% endif %};padding:12px 16px;border-radius:4px;margin-bottom:8px;font-size:14px;border:1px solid {% if category == 'error' %}#ff4444{% else %}#4caf50{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-logo">IMDb</div>
+            <div class="footer-links">
+                <a href="#">Get the IMDb App</a>
+                <a href="#">Help</a>
+                <a href="#">Site Index</a>
+                <a href="#">IMDbPro</a>
+                <a href="#">Box Office Mojo</a>
+                <a href="#">IMDb Developer</a>
+                <a href="#">Press Room</a>
+                <a href="#">Advertising</a>
+                <a href="#">Jobs</a>
+                <a href="#">Conditions of Use</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Your Ads Privacy Choices</a>
+            </div>
+            <div class="footer-social">
+                <a href="#" aria-label="TikTok">TikTok</a>
+                <a href="#" aria-label="Instagram">Instagram</a>
+                <a href="#" aria-label="Twitter">Twitter</a>
+                <a href="#" aria-label="YouTube">YouTube</a>
+                <a href="#" aria-label="Facebook">Facebook</a>
+            </div>
+            <div class="footer-copyright">
+                &copy; 1990-2026 by IMDb.com, Inc. (Mock version for testing)
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+    <script>
+        // Global JS for IMDb Mock
+        document.addEventListener('DOMContentLoaded', function() {
+            // Menu button toggle (placeholder)
+            const menuBtn = document.getElementById('navMenuBtn');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', function() {
+                    alert('Menu panel would open here');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

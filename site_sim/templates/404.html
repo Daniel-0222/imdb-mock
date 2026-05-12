@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-code">404</div>
+    <h1>Page not found</h1>
+    <p>The page you are looking for doesn't exist or has been moved.</p>
+    <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="{{ url_for('index') }}" class="btn-home">Go to Homepage</a>
+        <a href="{{ url_for('search') }}?q=" class="btn-home" style="background:transparent;border:1px solid #F5C518;color:#F5C518;">Search IMDb</a>
+    </div>
+    <div style="margin-top:48px;">
+        <p style="font-size:13px;color:#555;">Looking for something? Try these popular pages:</p>
+        <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+            <a href="{{ url_for('chart_top') }}" style="color:#5799EF;font-size:14px;">Top 250 Movies</a>
+            <a href="{{ url_for('index') }}" style="color:#5799EF;font-size:14px;">What to Watch</a>
+            <a href="#" style="color:#5799EF;font-size:14px;">Most Popular</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

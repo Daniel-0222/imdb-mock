@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Find - {{ query or 'Search' }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="search-page">
+
+        <!-- Main Results -->
+        <div class="search-results">
+            {% if query %}
+            <h1>Search results for "{{ query }}"</h1>
+            {% else %}
+            <h1>Search IMDb</h1>
+            <p style="color:#aaa;margin-bottom:24px;">Enter a search term above to find movies, TV shows, and people.</p>
+            {% endif %}
+
+            <!-- Title Results -->
+            {% if title_results %}
+            <div style="margin-bottom:24px;">
+                <h2 style="font-size:18px;font-weight:600;color:#F5C518;margin-bottom:12px;">Titles</h2>
+
+                {% for movie in title_results %}
+                <div class="search-result-item">
+                    <div class="result-poster">
+                        {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:#252525;display:flex;align-items:center;justify-content:center;font-size:18px;color:#555;">{{ movie.title[:2]|upper }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="result-info">
+                        <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">{{ movie.title }}</a></h3>
+                        <div class="result-meta">
+                            <span>{{ movie.year }}</span>
+                            {% if movie.duration_minutes %}
+                            <span>&middot; {{ movie.duration_minutes }} min</span>
+                            {% endif %}
+                            {% if movie.mpaa_rating %}
+                            <span>&middot; {{ movie.mpaa_rating }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="result-actions">
+                            {% if movie.rating %}
+                            <div class="result-rating">
+                                <span class="star">&#9733;</span>
+                                <span>{{ movie.rating }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Person Results -->
+            {% if person_results %}
+            <div style="margin-bottom:24px;">
+                <h2 style="font-size:18px;font-weight:600;color:#F5C518;margin-bottom:12px;">People</h2>
+
+                {% for person in person_results %}
+                <div class="search-result-item">
+                    <div class="result-poster" style="border-radius:50%;">
+                        {% if person.photo_url %}
+                        <img src="{{ person.photo_url }}" alt="{{ person.name }}" style="border-radius:50%;">
+                        {% else %}
+                        <div style="width:100%;height:100%;background:#252525;display:flex;align-items:center;justify-content:center;font-size:24px;color:#555;border-radius:50%;">{{ person.name[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="result-info">
+                        <h3><a href="{{ url_for('person_detail', imdb_id=person.imdb_id) }}">{{ person.name }}</a></h3>
+                        <div class="result-meta">
+                            <span>{{ person.known_for_department or 'Actor' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if query and not title_results and not person_results %}
+            <!-- No Results -->
+            <div style="text-align:center;padding:60px 0;">
+                <p style="font-size:16px;color:#aaa;">No results found for "{{ query }}"</p>
+                <p style="font-size:14px;color:#666;margin-top:8px;">Try a different search term or check your spelling</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="search-sidebar">
+            <!-- Search Type Filter -->
+            <div class="filter-section">
+                <h3>Search by type</h3>
+                <div class="filter-chips">
+                    <a href="{{ url_for('search', q=query, s='all') }}" class="filter-chip {% if search_type == 'all' %}active{% endif %}">All</a>
+                    <a href="{{ url_for('search', q=query, s='tt') }}" class="filter-chip {% if search_type == 'tt' %}active{% endif %}">Titles</a>
+                    <a href="{{ url_for('search', q=query, s='nm') }}" class="filter-chip {% if search_type == 'nm' %}active{% endif %}">People</a>
+                </div>
+            </div>
+
+            <!-- Advanced Search -->
+            <div class="filter-section">
+                <h3>Advanced search</h3>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <a href="{{ url_for('advanced_search') }}" style="font-size:13px;color:#5799EF;">Advanced title search</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

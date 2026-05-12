@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Full Cast & Crew{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="back-btn">&larr; Back to {{ movie.title }}</a>
+
+    <h1 style="font-size: 28px; margin-bottom: 8px;">{{ movie.title }} ({{ movie.year }})</h1>
+    <h2 style="font-size: 20px; color: #aaa; font-weight: 400; margin-bottom: 24px;">Full Cast & Crew</h2>
+
+    <!-- Sub Navigation -->
+    <div class="page-subnav">
+        <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">Main</a>
+        <a href="{{ url_for('full_credits', imdb_id=movie.imdb_id) }}" class="active">Cast & Crew</a>
+        <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id) }}">Reviews</a>
+    </div>
+
+    <!-- Crew Sections -->
+    {% for role, members in crew_by_role.items() %}
+    <div class="credits-section">
+        <h3>{{ role }}</h3>
+        <table class="cast-table">
+            {% for member in members %}
+            <tr>
+                <td class="photo-cell">
+                    {% if member.photo_url %}
+                    <img src="{{ member.photo_url }}" alt="{{ member.name }}">
+                    {% else %}
+                    <div class="photo-placeholder">{{ member.name[0] }}</div>
+                    {% endif %}
+                </td>
+                <td class="actor-name"><a href="{{ url_for('person_detail', imdb_id=member.imdb_id) }}">{{ member.name }}</a></td>
+                <td class="dots">...</td>
+                <td class="character-name">{{ role }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+
+    <!-- Cast Section -->
+    {% if cast %}
+    <div class="credits-section">
+        <h3>Cast <span style="color:#aaa;font-size:14px;font-weight:400;">({{ cast|length }})</span></h3>
+        <table class="cast-table">
+            {% for actor in cast %}
+            <tr>
+                <td class="photo-cell">
+                    {% if actor.photo_url %}
+                    <img src="{{ actor.photo_url }}" alt="{{ actor.name }}">
+                    {% else %}
+                    <div class="photo-placeholder">{{ actor.name[0] }}</div>
+                    {% endif %}
+                </td>
+                <td class="actor-name"><a href="{{ url_for('person_detail', imdb_id=actor.imdb_id) }}">{{ actor.name }}</a></td>
+                <td class="dots">...</td>
+                <td class="character-name">{{ actor.character_name }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

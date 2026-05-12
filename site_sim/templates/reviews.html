@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} - User Reviews{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Back Button -->
+    <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="back-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        Back
+    </a>
+
+    <!-- Header -->
+    <div style="margin-bottom:24px;">
+        <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" style="color:#5799EF;font-size:14px;">{{ movie.title }}</a>
+        <h1 style="font-size:28px;font-weight:600;margin-top:4px;">User reviews</h1>
+        <span style="font-size:14px;color:#aaa;">{{ total_reviews }} reviews</span>
+    </div>
+
+    <!-- Sub-nav -->
+    <nav class="page-subnav">
+        <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">Main</a>
+        <a href="{{ url_for('full_credits', imdb_id=movie.imdb_id) }}">Cast &amp; crew</a>
+        <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id) }}" class="active">User reviews</a>
+    </nav>
+
+    <!-- Reviews Header -->
+    <div class="reviews-header">
+        <div class="sort-dropdown">
+            <label for="sortReviews">Sort by:</label>
+            <select id="sortReviews" onchange="window.location.href='{{ url_for('movie_reviews', imdb_id=movie.imdb_id) }}?sort='+this.value">
+                <option value="date" {% if sort == 'date' %}selected{% endif %}>Most Recent</option>
+                <option value="rating_desc" {% if sort == 'rating_desc' %}selected{% endif %}>Rating (High to Low)</option>
+                <option value="rating_asc" {% if sort == 'rating_asc' %}selected{% endif %}>Rating (Low to High)</option>
+                <option value="helpful" {% if sort == 'helpful' %}selected{% endif %}>Most Helpful</option>
+            </select>
+        </div>
+        {% if session.get('user') %}
+        <button class="btn-write-review" onclick="document.getElementById('reviewForm').classList.toggle('visible')">
+            + Write a review
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Review Submission Form (hidden by default) -->
+    {% if session.get('user') %}
+    <div class="review-form" id="reviewForm">
+        <h3>Write your review</h3>
+        <div class="form-group">
+            <label for="reviewRating">Your Rating</label>
+            <select id="reviewRating" style="width:auto;">
+                {% for i in range(1, 11) %}
+                <option value="{{ i }}">{{ i }}/10</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="reviewTitle">Review Title</label>
+            <input type="text" id="reviewTitle" placeholder="Write a headline for your review">
+        </div>
+        <div class="form-group">
+            <label for="reviewContent">Your Review</label>
+            <textarea id="reviewContent" placeholder="Write your review here..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-check">
+                <input type="checkbox" id="reviewSpoiler">
+                <span>This review contains spoilers</span>
+            </label>
+        </div>
+        <button class="btn-submit" onclick="submitReview('{{ movie.imdb_id }}')">Submit Review</button>
+    </div>
+    {% endif %}
+
+    <!-- Review Cards -->
+    {% for review in reviews %}
+    <div class="review-card">
+        <div class="review-header">
+            {% if review.rating %}
+            <div class="review-rating">
+                <span class="star">&#9733;</span>
+                <span>{{ review.rating }}/10</span>
+            </div>
+            {% endif %}
+        </div>
+        <h3 class="review-title">{{ review.title }}</h3>
+        <div class="review-meta">
+            <span style="color:#5799EF;">{{ review.user_name }}</span>
+            &middot; {{ review.date }}
+            {% if review.spoiler %}
+            <span style="background:#ff4444;color:#fff;padding:1px 6px;border-radius:2px;font-size:11px;margin-left:4px;">Spoiler</span>
+            {% endif %}
+        </div>
+        <p class="review-text">{{ review.content }}</p>
+        <div class="review-helpful">
+            {{ review.helpful_count or 0 }} out of {{ review.total_votes or 0 }} found this helpful.
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:#aaa;">
+        <p>No reviews yet. Be the first to review this title!</p>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id, sort=sort, page=page-1) }}">&laquo; Prev</a>
+        {% else %}
+        <span class="disabled">&laquo; Prev</span>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="current">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id, sort=sort, page=p) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id, sort=sort, page=page+1) }}">Next &raquo;</a>
+        {% else %}
+        <span class="disabled">Next &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function submitReview(imdbId) {
+    const rating = document.getElementById('reviewRating').value;
+    const title = document.getElementById('reviewTitle').value;
+    const content = document.getElementById('reviewContent').value;
+    const spoiler = document.getElementById('reviewSpoiler').checked;
+
+    if (!content.trim()) {
+        alert('Please write your review.');
+        return;
+    }
+
+    fetch('/api/review/submit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            imdb_id: imdbId,
+            rating: parseInt(rating),
+            title: title,
+            content: content,
+            spoiler: spoiler
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.error || 'Error submitting review');
+        }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+</script>
+{% endblock %}

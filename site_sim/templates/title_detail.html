@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} ({{ movie.year }}){% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Title Header -->
+    <div class="title-header">
+        <h1>{{ movie.title }}</h1>
+        <div class="title-meta">
+            <span>{{ movie.year }}</span>
+            {% if movie.mpaa_rating %}
+            <span class="dot">&middot;</span>
+            <span>{{ movie.mpaa_rating }}</span>
+            {% endif %}
+            {% if movie.duration_minutes %}
+            <span class="dot">&middot;</span>
+            <span style="border:none;padding:0;">{{ movie.duration_minutes // 60 }}h {{ movie.duration_minutes % 60 }}m</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Hero Area: Poster + Info -->
+    <div class="title-hero">
+        <div class="title-poster">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+            {% else %}
+            <div style="width:100%;height:100%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:48px;color:#555;">{{ movie.title[:2]|upper }}</div>
+            {% endif %}
+        </div>
+        <div class="title-info">
+            <!-- Ratings Row -->
+            <div class="title-ratings">
+                <!-- IMDb Rating -->
+                <div class="imdb-rating">
+                    <div class="label">IMDb RATING</div>
+                    <div class="rating-value">
+                        <span class="star-icon">&#9733;</span>
+                        <span class="score">{{ movie.rating or 'N/A' }}</span>
+                        <span class="out-of">/10</span>
+                    </div>
+                    <div class="vote-count">{{ format_number(movie.num_votes) }}</div>
+                </div>
+
+                <!-- Your Rating -->
+                <div class="your-rating">
+                    <div class="label">YOUR RATING</div>
+                    <button class="rate-btn" onclick="showRatingModal('{{ movie.imdb_id }}')">
+                        &#9734; Rate
+                    </button>
+                </div>
+
+                <!-- Popularity -->
+                {% if movie.popularity_rank %}
+                <div class="popularity-rank">
+                    <div class="label">POPULARITY</div>
+                    <div class="rank-value">#{{ movie.popularity_rank }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Genre Tags -->
+            <div class="genre-tags">
+                {% for genre in genres %}
+                <a href="{{ url_for('genre_page', genre_name=genre.name) }}" class="genre-chip">{{ genre.name }}</a>
+                {% endfor %}
+            </div>
+
+            <!-- Plot Summary -->
+            <p class="plot-summary">{{ movie.plot_summary or 'No plot summary available for this title.' }}</p>
+
+            <!-- Credits -->
+            {% if directors %}
+            <div class="credits-row">
+                <span class="credits-label">Director{{ 's' if directors|length > 1 else '' }}</span>
+                <div class="credits-list">
+                    {% for director in directors %}
+                    <a href="{{ url_for('person_detail', imdb_id=director.imdb_id) }}">{{ director.name }}</a>
+                    {% if not loop.last %}<span style="color:#aaa;">&middot;</span>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if cast %}
+            <div class="credits-row">
+                <span class="credits-label">Stars</span>
+                <div class="credits-list">
+                    {% for actor in cast[:3] %}
+                    <a href="{{ url_for('person_detail', imdb_id=actor.imdb_id) }}">{{ actor.name }}</a>
+                    {% if not loop.last %}<span style="color:#aaa;">&middot;</span>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="title-actions">
+                {% if session.get('user') %}
+                <button class="btn-watchlist" id="watchlistBtn" onclick="toggleWatchlist('{{ movie.imdb_id }}')">
+                    {% if in_watchlist %}
+                    &#10003; In Watchlist
+                    {% else %}
+                    + Add to Watchlist
+                    {% endif %}
+                </button>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn-watchlist">+ Add to Watchlist</a>
+                {% endif %}
+            </div>
+
+            <!-- Review Links -->
+            <div class="review-links">
+                <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id) }}">User reviews</a>
+                <span style="color:#444;">|</span>
+                <a href="{{ url_for('full_credits', imdb_id=movie.imdb_id) }}">Full cast & crew</a>
+                {% if movie.metascore %}
+                <span style="color:#444;">|</span>
+                <span class="metascore-badge">
+                    <span class="score-box {% if movie.metascore < 40 %}negative{% elif movie.metascore < 61 %}mixed{% endif %}">{{ movie.metascore }}</span>
+                    Metascore
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Cast Section -->
+    {% if cast %}
+    <section style="margin-top:40px;">
+        <div class="section-header">
+            <h2>Top cast</h2>
+            <span class="chevron">&rsaquo;</span>
+        </div>
+        <table class="cast-table">
+            {% for actor in cast %}
+            <tr>
+                <td class="photo-cell">
+                    {% if actor.photo_url %}
+                    <img src="{{ actor.photo_url }}" alt="{{ actor.name }}">
+                    {% else %}
+                    <div class="photo-placeholder">{{ actor.name[0] }}</div>
+                    {% endif %}
+                </td>
+                <td class="actor-name"><a href="{{ url_for('person_detail', imdb_id=actor.imdb_id) }}">{{ actor.name }}</a></td>
+                <td class="dots">...</td>
+                <td class="character-name">{{ actor.character_name }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div style="margin-top:12px;">
+            <a href="{{ url_for('full_credits', imdb_id=movie.imdb_id) }}" style="color:#5799EF;font-size:14px;">Full cast & crew &raquo;</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- User Reviews Section -->
+    {% if reviews %}
+    <section style="margin-top:40px;">
+        <div class="section-header">
+            <h2>User reviews</h2>
+            <span class="chevron">&rsaquo;</span>
+        </div>
+        {% for review in reviews[:3] %}
+        <div class="review-card">
+            <div class="review-header">
+                <div class="review-rating">
+                    <span class="star">&#9733;</span> {{ review.rating }}/10
+                </div>
+            </div>
+            <h3 class="review-title">{{ review.title }}</h3>
+            <div class="review-meta">{{ review.user_name }} &middot; {{ review.date }}</div>
+            <p class="review-text">{{ review.content[:300] }}{% if review.content|length > 300 %}...{% endif %}</p>
+            <div class="review-helpful">{{ review.helpful_count }} out of {{ review.total_votes }} found this helpful</div>
+        </div>
+        {% endfor %}
+        <div style="margin-top:12px;">
+            <a href="{{ url_for('movie_reviews', imdb_id=movie.imdb_id) }}" style="color:#5799EF;font-size:14px;">See all reviews &raquo;</a>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Storyline Section -->
+    <section style="margin-top:40px;">
+        <div class="section-header">
+            <h2>Storyline</h2>
+        </div>
+        {% if movie.tagline %}
+        <div style="margin-top:12px;padding:12px 16px;background:#1a1a1a;border-radius:8px;">
+            <span style="font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">Tagline</span>
+            <p style="font-size:14px;color:#ddd;margin-top:4px;font-style:italic;">{{ movie.tagline }}</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Box Office Section -->
+    {% if movie.budget or movie.worldwide_gross %}
+    <section style="margin-top:40px;">
+        <div class="section-header">
+            <h2>Box office</h2>
+        </div>
+        <table class="box-office-table">
+            {% if movie.budget %}
+            <tr>
+                <td>Budget</td>
+                <td>{{ movie.budget }}</td>
+            </tr>
+            {% endif %}
+            {% if movie.worldwide_gross %}
+            <tr>
+                <td>Gross worldwide</td>
+                <td>{{ movie.worldwide_gross }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </section>
+    {% endif %}
+
+    <!-- Technical Specs -->
+    <section style="margin-top:40px;">
+        <div class="section-header">
+            <h2>Technical specs</h2>
+        </div>
+        <table class="box-office-table">
+            {% if movie.duration_minutes %}
+            <tr>
+                <td>Runtime</td>
+                <td>{{ movie.duration_minutes // 60 }}h {{ movie.duration_minutes % 60 }}m</td>
+            </tr>
+            {% endif %}
+            {% if movie.country %}
+            <tr>
+                <td>Country</td>
+                <td>{{ movie.country }}</td>
+            </tr>
+            {% endif %}
+            {% if movie.language %}
+            <tr>
+                <td>Language</td>
+                <td>{{ movie.language }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleWatchlist(imdbId) {
+    const btn = document.getElementById('watchlistBtn');
+    if (!btn) return;
+    const isInWatchlist = btn.textContent.includes('In Watchlist');
+    const url = isInWatchlist ? '/api/watchlist/remove' : '/api/watchlist/add';
+
+    fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({imdb_id: imdbId})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            btn.innerHTML = isInWatchlist ? '+ Add to Watchlist' : '&#10003; In Watchlist';
+        } else {
+            alert(data.error || 'Error updating watchlist');
+        }
+    })
+    .catch(err => alert('Error: ' + err.message));
+}
+
+function showRatingModal(imdbId) {
+    const rating = prompt('Rate this movie (1-10):');
+    if (rating && parseInt(rating) >= 1 && parseInt(rating) <= 10) {
+        fetch('/api/rate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({imdb_id: imdbId, rating: parseInt(rating)})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Error submitting rating');
+            }
+        })
+        .catch(err => alert('Error: ' + err.message));
+    }
+}
+</script>
+{% endblock %}

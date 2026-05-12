@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} - Full Cast & Crew{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Back Button -->
+    <a href="{{ url_for('title_detail', title_id=movie.id) }}" class="back-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        Back
+    </a>
+
+    <!-- Header -->
+    <div style="margin-bottom:24px;">
+        <a href="{{ url_for('title_detail', title_id=movie.id) }}" style="color:#5799EF;font-size:14px;">{{ movie.title }}</a>
+        <h1 style="font-size:28px;font-weight:600;margin-top:4px;">Full cast &amp; crew</h1>
+    </div>
+
+    <!-- Sub-nav -->
+    <nav class="page-subnav">
+        <a href="{{ url_for('fullcredits', title_id=movie.id) }}" class="active">Cast &amp; crew</a>
+        <a href="{{ url_for('reviews', title_id=movie.id) }}">User reviews</a>
+        <a href="#">Trivia</a>
+        <a href="#">FAQ</a>
+    </nav>
+
+    <!-- Jump to dropdown -->
+    <div style="margin-bottom:24px;">
+        <label for="jumpTo" style="font-size:13px;color:#aaa;margin-right:8px;">Jump to:</label>
+        <select id="jumpTo" style="background:#1a1a1a;border:1px solid #444;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px;" onchange="if(this.value) document.getElementById(this.value).scrollIntoView({behavior:'smooth'})">
+            <option value="">Select section...</option>
+            <option value="section-directors">Directed by</option>
+            <option value="section-writers">Writing credits</option>
+            <option value="section-cast">Cast</option>
+        </select>
+    </div>
+
+    <!-- Directors Section -->
+    <div class="credits-section" id="section-directors">
+        <h3>Directed by</h3>
+        {% if movie.directors %}
+            {% for director in movie.directors %}
+            <div style="padding:8px 0;border-bottom:1px solid #252525;">
+                <a href="{{ url_for('person', person_id=director.id) }}" style="color:#5799EF;">{{ director.name }}</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="padding:8px 0;border-bottom:1px solid #252525;">
+                <a href="#" style="color:#5799EF;">Director Name</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Writers Section -->
+    <div class="credits-section" id="section-writers">
+        <h3>Writing credits</h3>
+        {% if movie.writers %}
+            {% for writer in movie.writers %}
+            <div style="padding:8px 0;border-bottom:1px solid #252525;display:flex;justify-content:space-between;">
+                <a href="{{ url_for('person', person_id=writer.id) }}" style="color:#5799EF;">{{ writer.name }}</a>
+                {% if writer.credit_type %}
+                <span style="color:#aaa;font-size:13px;">{{ writer.credit_type }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="padding:8px 0;border-bottom:1px solid #252525;">
+                <a href="#" style="color:#5799EF;">Writer Name</a>
+                <span style="color:#aaa;font-size:13px;">(screenplay)</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Cast Section -->
+    <div class="credits-section" id="section-cast">
+        <h3>Cast <span style="font-size:14px;font-weight:400;color:#aaa;">(in credits order)</span></h3>
+        <table class="cast-table">
+            {% if movie.cast %}
+                {% for member in movie.cast %}
+                <tr>
+                    <td class="photo-cell">
+                        {% if member.photo_url %}
+                        <img src="{{ member.photo_url }}" alt="{{ member.name }}">
+                        {% else %}
+                        <div class="photo-placeholder">{{ member.name[0] }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="actor-name">
+                        <a href="{{ url_for('person', person_id=member.id) }}">{{ member.name }}</a>
+                    </td>
+                    <td class="dots">...</td>
+                    <td class="character-name">{{ member.character if member.character else 'Unknown' }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                {% set default_cast = [
+                    {'name': 'Tim Robbins', 'char': 'Andy Dufresne', 'init': 'T'},
+                    {'name': 'Morgan Freeman', 'char': 'Ellis Boyd "Red" Redding', 'init': 'M'},
+                    {'name': 'Bob Gunton', 'char': 'Warden Norton', 'init': 'B'},
+                    {'name': 'William Sadler', 'char': 'Heywood', 'init': 'W'},
+                    {'name': 'Clancy Brown', 'char': 'Captain Hadley', 'init': 'C'},
+                    {'name': 'Gil Bellows', 'char': 'Tommy Williams', 'init': 'G'},
+                    {'name': 'Mark Rolston', 'char': 'Bogs Diamond', 'init': 'M'},
+                    {'name': 'James Whitmore', 'char': 'Brooks Hatlen', 'init': 'J'}
+                ] %}
+                {% for member in default_cast %}
+                <tr>
+                    <td class="photo-cell">
+                        <div class="photo-placeholder">{{ member.init }}</div>
+                    </td>
+                    <td class="actor-name">
+                        <a href="#">{{ member.name }}</a>
+                    </td>
+                    <td class="dots">...</td>
+                    <td class="character-name">{{ member.char }}</td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        </table>
+    </div>
+
+</div>
+{% endblock %}

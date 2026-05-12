@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Person Header -->
+    <div class="person-header">
+        <h1>{{ person.name }} <span class="person-indicator">({{ person.indicator if person.indicator else 'I' }})</span></h1>
+        <div class="person-roles">
+            {% if person.roles %}
+                {{ person.roles|join(', ') }}
+            {% else %}
+                Producer, Writer, Director
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Person Hero: Photo + Clip -->
+    <div class="person-hero">
+        <div class="person-photo">
+            {% if person.photo_url %}
+            <img src="{{ person.photo_url }}" alt="{{ person.name }}">
+            {% else %}
+            <div style="width:100%;height:100%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:64px;color:#555;">{{ person.name[0] }}</div>
+            {% endif %}
+        </div>
+        <div class="person-clip">
+            <div style="text-align:center;color:#555;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <p style="font-size:14px;margin-top:8px;">Video clip</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bio -->
+    <div class="person-bio">
+        {% if person.bio %}
+        <p class="bio-text" id="bioText">
+            {{ person.bio[:300] }}{% if person.bio|length > 300 %}...{% endif %}
+        </p>
+        {% if person.bio|length > 300 %}
+        <button class="bio-expand" id="bioExpandBtn" onclick="
+            var full = {{ person.bio|tojson }};
+            var el = document.getElementById('bioText');
+            var btn = document.getElementById('bioExpandBtn');
+            if (btn.textContent === 'Read more') {
+                el.textContent = full;
+                btn.textContent = 'Read less';
+            } else {
+                el.textContent = full.substring(0, 300) + '...';
+                btn.textContent = 'Read more';
+            }
+        ">Read more</button>
+        {% endif %}
+        {% else %}
+        <p class="bio-text">No biography available for this person.</p>
+        {% endif %}
+    </div>
+
+    <!-- Born -->
+    <div class="person-born">
+        {% if person.birth_date %}
+        <strong>Born:</strong> {{ person.birth_date }}
+        {% if person.birth_place %} in {{ person.birth_place }}{% endif %}
+        {% else %}
+        <strong>Born:</strong> Information not available
+        {% endif %}
+    </div>
+
+    <!-- Awards -->
+    {% if person.awards %}
+    <div class="person-awards">
+        <span class="trophy-icon">&#127942;</span>
+        <div>
+            <div class="award-text">{{ person.awards }}</div>
+            {% if person.award_detail %}
+            <div class="award-detail">{{ person.award_detail }}</div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="person-awards">
+        <span class="trophy-icon">&#127942;</span>
+        <div>
+            <div class="award-text">Won 2 Oscars</div>
+            <div class="award-detail">52 wins &amp; 78 nominations total</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Known For -->
+    <section class="known-for" style="margin-top:32px;">
+        <div class="section-header">
+            <h2>Known for</h2>
+        </div>
+        <div class="known-for-grid">
+            {% if person.known_for %}
+                {% for movie in person.known_for[:4] %}
+                <div class="movie-card">
+                    <a href="{{ url_for('title_detail', title_id=movie.id) }}">
+                        <div class="poster">
+                            {% if movie.poster_url %}
+                            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                            {% else %}
+                            <div class="placeholder">{{ movie.title[:2]|upper }}</div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="card-body">
+                        <div class="rating">
+                            <span class="star">&#9733;</span>
+                            <span>{{ movie.rating }}</span>
+                        </div>
+                        <h3><a href="{{ url_for('title_detail', title_id=movie.id) }}" style="color:#fff;text-decoration:none;">{{ movie.title }}</a></h3>
+                        <span class="year">{{ movie.year }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                {% set kf_defaults = [
+                    {'title': 'Movie One', 'year': '2020', 'rating': '8.5', 'initials': 'M1'},
+                    {'title': 'Movie Two', 'year': '2018', 'rating': '8.1', 'initials': 'M2'},
+                    {'title': 'Movie Three', 'year': '2015', 'rating': '7.9', 'initials': 'M3'},
+                    {'title': 'Movie Four', 'year': '2012', 'rating': '7.5', 'initials': 'M4'}
+                ] %}
+                {% for movie in kf_defaults %}
+                <div class="movie-card">
+                    <div class="poster">
+                        <div class="placeholder">{{ movie.initials }}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="rating">
+                            <span class="star">&#9733;</span>
+                            <span>{{ movie.rating }}</span>
+                        </div>
+                        <h3>{{ movie.title }}</h3>
+                        <span class="year">{{ movie.year }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Filmography -->
+    <section style="margin-top:32px;">
+        <div class="section-header">
+            <h2>Filmography</h2>
+        </div>
+
+        {% if person.filmography %}
+            {% for dept, titles in person.filmography.items() %}
+            <div class="filmography-section">
+                <h3>{{ dept }} <span style="font-size:13px;font-weight:400;color:#aaa;">({{ titles|length }})</span></h3>
+                {% for title in titles %}
+                <div class="filmography-item">
+                    <span class="year">{{ title.year }}</span>
+                    <a href="{{ url_for('title_detail', title_id=title.id) }}" class="title-link">{{ title.title }}</a>
+                    {% if title.role %}
+                    <span class="role">{{ title.role }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Default filmography sections -->
+            <div class="filmography-section">
+                <h3>Director <span style="font-size:13px;font-weight:400;color:#aaa;">(3)</span></h3>
+                <div class="filmography-item">
+                    <span class="year">2024</span>
+                    <a href="#" class="title-link">Latest Project</a>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2020</span>
+                    <a href="#" class="title-link">Previous Work</a>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2016</span>
+                    <a href="#" class="title-link">Early Film</a>
+                </div>
+            </div>
+
+            <div class="filmography-section">
+                <h3>Writer <span style="font-size:13px;font-weight:400;color:#aaa;">(2)</span></h3>
+                <div class="filmography-item">
+                    <span class="year">2024</span>
+                    <a href="#" class="title-link">Latest Project</a>
+                    <span class="role">(screenplay)</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2020</span>
+                    <a href="#" class="title-link">Previous Work</a>
+                    <span class="role">(story)</span>
+                </div>
+            </div>
+
+            <div class="filmography-section">
+                <h3>Actor <span style="font-size:13px;font-weight:400;color:#aaa;">(5)</span></h3>
+                <div class="filmography-item">
+                    <span class="year">2023</span>
+                    <a href="#" class="title-link">Recent Film</a>
+                    <span class="role">Lead Character</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2021</span>
+                    <a href="#" class="title-link">Drama Title</a>
+                    <span class="role">Supporting Role</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2019</span>
+                    <a href="#" class="title-link">Action Movie</a>
+                    <span class="role">Main Character</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2017</span>
+                    <a href="#" class="title-link">Indie Film</a>
+                    <span class="role">Cameo</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2015</span>
+                    <a href="#" class="title-link">Debut Film</a>
+                    <span class="role">Lead Role</span>
+                </div>
+            </div>
+
+            <div class="filmography-section">
+                <h3>Producer <span style="font-size:13px;font-weight:400;color:#aaa;">(2)</span></h3>
+                <div class="filmography-item">
+                    <span class="year">2024</span>
+                    <a href="#" class="title-link">Latest Project</a>
+                    <span class="role">(executive producer)</span>
+                </div>
+                <div class="filmography-item">
+                    <span class="year">2022</span>
+                    <a href="#" class="title-link">Produced Film</a>
+                    <span class="role">(producer)</span>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

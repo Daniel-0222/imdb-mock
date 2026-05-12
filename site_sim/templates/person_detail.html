@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}{{ person.name }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Person Header -->
+    <div class="person-header">
+        <h1>{{ person.name }} <span class="person-indicator">({{ person.known_for_department or 'Actor' }})</span></h1>
+    </div>
+
+    <!-- Person Hero -->
+    <div class="person-hero">
+        <div class="person-photo">
+            {% if person.photo_url %}
+            <img src="{{ person.photo_url }}" alt="{{ person.name }}">
+            {% else %}
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#1a1a1a;color:#555;font-size:48px;">
+                {{ person.name[0] }}
+            </div>
+            {% endif %}
+        </div>
+        <div style="flex:1;">
+            <!-- Bio -->
+            {% if person.bio %}
+            <div class="person-bio">
+                <p class="bio-text">{{ person.bio }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Born -->
+            {% if person.birth_date %}
+            <div class="person-born">
+                <strong>Born:</strong> {{ person.birth_date }}
+                {% if person.birth_place %} &middot; {{ person.birth_place }}{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Known For -->
+    {% if acting %}
+    <section class="known-for">
+        <div class="section-header">
+            <h2>Known for</h2>
+        </div>
+        <div class="known-for-grid">
+            {% for movie in acting[:4] %}
+            <div class="movie-card">
+                <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">
+                    <div class="poster">
+                        {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <span class="placeholder">{{ movie.title[:2] }}</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="rating">
+                        <span class="star">&#9733;</span>
+                        {{ movie.rating or 'N/A' }}
+                    </div>
+                    <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">{{ movie.title }}</a></h3>
+                    <span class="year">{{ movie.year }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Filmography - Acting -->
+    {% if acting %}
+    <div class="filmography-section">
+        <h3>Actor ({{ acting|length }})</h3>
+        {% for movie in acting %}
+        <div class="filmography-item">
+            <span class="year">{{ movie.year or '---' }}</span>
+            <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="title-link">{{ movie.title }}</a>
+            {% if movie.character_name %}
+            <span class="role">as {{ movie.character_name }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Filmography - Crew -->
+    {% if crew_roles %}
+    <div class="filmography-section">
+        <h3>{{ person.known_for_department or 'Crew' }} ({{ crew_roles|length }})</h3>
+        {% for movie in crew_roles %}
+        <div class="filmography-item">
+            <span class="year">{{ movie.year or '---' }}</span>
+            <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="title-link">{{ movie.title }}</a>
+            <span class="role">({{ movie.role }})</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

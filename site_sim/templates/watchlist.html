@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Your Watchlist{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Header -->
+    <div class="watchlist-header">
+        <h1>Your Watchlist</h1>
+        {% if movies %}
+        <span style="font-size:14px;color:#aaa;">{{ movies|length }} title{{ 's' if movies|length != 1 else '' }}</span>
+        {% endif %}
+    </div>
+
+    {% if movies %}
+        {% for movie in movies %}
+        <div class="watchlist-item" id="watchlist-item-{{ movie.imdb_id }}">
+            <div class="poster-thumb">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                {% else %}
+                <div style="width:100%;height:100%;background:#252525;display:flex;align-items:center;justify-content:center;font-size:16px;color:#555;">{{ movie.title[:2]|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="item-info">
+                <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">{{ movie.title }}</a></h3>
+                <div class="item-meta">
+                    {{ movie.year }}
+                    {% if movie.duration_minutes %}&middot; {{ movie.duration_minutes }} min{% endif %}
+                    {% if movie.mpaa_rating %}&middot; {{ movie.mpaa_rating }}{% endif %}
+                </div>
+                {% if movie.rating %}
+                <div class="item-rating">
+                    <span class="star">&#9733;</span>
+                    <span>{{ movie.rating }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <button class="btn-remove" onclick="removeFromWatchlist('{{ movie.imdb_id }}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                Remove
+            </button>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="watchlist-empty">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5" style="margin-bottom:16px;">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"></path>
+            </svg>
+            <h2>Your Watchlist is empty</h2>
+            <p>Save shows and movies to keep track of what you want to watch.</p>
+            <a href="{{ url_for('index') }}" class="btn-browse">Browse popular movies</a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function removeFromWatchlist(imdbId) {
+    fetch('/api/watchlist/remove', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({imdb_id: imdbId})
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            var el = document.getElementById('watchlist-item-' + imdbId);
+            if (el) {
+                el.style.transition = 'opacity 0.3s, transform 0.3s';
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(-20px)';
+                setTimeout(function() { el.remove(); }, 300);
+            }
+            // Check if watchlist is now empty
+            setTimeout(function() {
+                var items = document.querySelectorAll('.watchlist-item');
+                if (items.length === 0) {
+                    location.reload();
+                }
+            }, 400);
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}IMDb Top 250 Movies{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Chart Header -->
+    <div class="chart-header">
+        <h1>IMDb Top 250 Movies</h1>
+        <p class="subtitle">As rated by regular IMDb voters.</p>
+    </div>
+
+    <!-- Chart Controls -->
+    <div class="chart-controls">
+        <div class="sort-dropdown">
+            <label>Sort by:</label>
+            <select onchange="updateSort(this.value)">
+                <option value="rank" {% if sort == 'rank' %}selected{% endif %}>Ranking</option>
+                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>IMDb Rating</option>
+                <option value="votes" {% if sort == 'votes' %}selected{% endif %}>Number of Ratings</option>
+                <option value="year" {% if sort == 'year' %}selected{% endif %}>Release Date</option>
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>Title</option>
+            </select>
+            <button class="sort-dir" onclick="toggleDirection()">
+                {% if direction == 'desc' %}&darr;{% else %}&uarr;{% endif %}
+            </button>
+        </div>
+    </div>
+
+    <!-- Chart List -->
+    <div class="chart-list">
+        {% for movie in movies %}
+        <div class="chart-item">
+            <span class="rank">{{ (page - 1) * 25 + loop.index }}</span>
+            <div class="poster-thumb">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                {% endif %}
+            </div>
+            <div class="item-info">
+                <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">{{ movie.title }}</a></h3>
+                <div class="item-meta">{{ movie.year }} &middot; {{ movie.duration_minutes or '' }} min</div>
+            </div>
+            <div class="item-rating">
+                <span class="star">&#9733;</span>
+                {{ movie.rating or 'N/A' }}
+            </div>
+            <div class="item-actions">
+                <button class="rate-btn" onclick="showRatingModal('{{ movie.imdb_id }}')">&#9734; Rate</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('top_250', sort=sort, dir=direction, page=page-1) }}">&laquo; Prev</a>
+        {% else %}
+        <span class="disabled">&laquo; Prev</span>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="current">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('top_250', sort=sort, dir=direction, page=p) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="{{ url_for('top_250', sort=sort, dir=direction, page=page+1) }}">Next &raquo;</a>
+        {% else %}
+        <span class="disabled">Next &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateSort(value) {
+    const url = new URL(window.location);
+    url.searchParams.set('sort', value);
+    window.location.href = url.toString();
+}
+
+function toggleDirection() {
+    const url = new URL(window.location);
+    const current = url.searchParams.get('dir') || 'asc';
+    url.searchParams.set('dir', current === 'asc' ? 'desc' : 'asc');
+    window.location.href = url.toString();
+}
+
+function showRatingModal(imdbId) {
+    const rating = prompt('Rate this movie (1-10):');
+    if (rating && parseInt(rating) >= 1 && parseInt(rating) <= 10) {
+        fetch('/api/rate', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({imdb_id: imdbId, rating: parseInt(rating)})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Error submitting rating');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

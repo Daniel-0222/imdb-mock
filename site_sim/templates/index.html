@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Movies, TV & Celebrities{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-main">
+            {% if featured_movies %}
+            <div class="hero-backdrop" style="background-image: url('{{ featured_movies[0].poster_url }}'); background-color: #2a2a3e;"></div>
+            {% else %}
+            <div class="hero-backdrop" style="background-color: #2a2a3e;"></div>
+            {% endif %}
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                {% if featured_movies %}
+                <h2>{{ featured_movies[0].title }}</h2>
+                <p>{{ featured_movies[0].tagline or (featured_movies[0].plot_summary[:120] + '...' if featured_movies[0].plot_summary and featured_movies[0].plot_summary|length > 120 else featured_movies[0].plot_summary or '') }}</p>
+                <a href="{{ url_for('title_detail', imdb_id=featured_movies[0].imdb_id) }}" class="hero-play-btn">
+                    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="white"/></svg>
+                    View Details
+                </a>
+                {% else %}
+                <h2>Welcome to IMDb</h2>
+                <p>The world's most popular and authoritative source for movie, TV and celebrity content.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-sidebar">
+            <div class="hero-sidebar-header">Up next</div>
+            {% for movie in featured_movies[1:4] %}
+            <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="up-next-card">
+                <div class="poster-thumb">
+                    {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                    {% else %}
+                    <div style="width:80px;height:120px;background:#252525;display:flex;align-items:center;justify-content:center;font-size:18px;color:#555;">{{ movie.title[:2]|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="card-info">
+                    <span class="play-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Watch
+                    </span>
+                    <h4>{{ movie.title }}</h4>
+                    <span class="duration">{{ movie.duration_minutes or 0 }} min</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Category Tags (Genres) -->
+    <section class="category-tags">
+        {% for genre in genres %}
+        <a href="{{ url_for('genre_page', genre_name=genre.name) }}" class="category-tag">{{ genre.name }}</a>
+        {% endfor %}
+    </section>
+
+    <!-- Featured Today -->
+    <section style="margin-bottom: 40px;">
+        <div class="section-header">
+            <h2>Featured today</h2>
+            <span class="chevron">&rsaquo;</span>
+        </div>
+        <div class="featured-carousel">
+            {% for movie in featured_today %}
+            <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="featured-card" style="text-decoration:none;color:inherit;">
+                <div class="featured-img" style="background-color: {{ ['#2d3a4a', '#3a2d4a', '#4a3a2d', '#2d4a3a'][loop.index0 % 4] }}; display:flex; align-items:center; justify-content:center; color:#aaa; font-size:14px;">
+                    {{ movie.title }}
+                </div>
+                <div class="featured-body">
+                    <h3>{{ movie.title }}</h3>
+                    <p>{{ movie.tagline or '' }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Trending -->
+    <section style="margin-bottom: 40px;">
+        <div class="section-header">
+            <h2>Trending</h2>
+            <span class="chevron">&rsaquo;</span>
+        </div>
+        <p style="font-size:13px;color:#aaa;margin-bottom:12px;">Most popular movies right now</p>
+        <div class="movie-carousel">
+            {% for movie in trending_movies %}
+            <div class="movie-card">
+                <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">
+                    <div class="poster">
+                        {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <div class="placeholder">{{ movie.title[:2]|upper }}</div>
+                        {% endif %}
+                        <div class="ribbon">
+                            <svg width="24" height="34" viewBox="0 0 24 34" fill="none">
+                                <path d="M0 0h24v34l-12-6-12 6V0z" fill="rgba(0,0,0,0.6)"/>
+                                <path d="M12 17V7M7 12h10" stroke="#F5C518" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="rating">
+                        <span class="star">&#9733;</span>
+                        <span>{{ movie.rating or 'N/A' }}</span>
+                    </div>
+                    <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" style="color:#fff;text-decoration:none;">{{ movie.title }}</a></h3>
+                    <span class="year">{{ movie.year }}</span>
+                    <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="watch-btn">+ Watchlist</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Top Picks -->
+    <section style="margin-bottom: 40px;">
+        <div class="section-header">
+            <h2>Top picks for you</h2>
+            <span class="chevron">&rsaquo;</span>
+        </div>
+        <p style="font-size:13px;color:#aaa;margin-bottom:12px;">Top rated movies of all time</p>
+        <div class="movie-carousel">
+            {% for movie in featured_movies %}
+            <div class="movie-card">
+                <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">
+                    <div class="poster">
+                        {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <div class="placeholder">{{ movie.title[:2]|upper }}</div>
+                        {% endif %}
+                        <div class="ribbon">
+                            <svg width="24" height="34" viewBox="0 0 24 34" fill="none">
+                                <path d="M0 0h24v34l-12-6-12 6V0z" fill="rgba(0,0,0,0.6)"/>
+                                <path d="M12 17V7M7 12h10" stroke="#F5C518" stroke-width="2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="rating">
+                        <span class="star">&#9733;</span>
+                        <span>{{ movie.rating or 'N/A' }}</span>
+                    </div>
+                    <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" style="color:#fff;text-decoration:none;">{{ movie.title }}</a></h3>
+                    <span class="year">{{ movie.year }}</span>
+                    <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="watch-btn">+ Watchlist</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

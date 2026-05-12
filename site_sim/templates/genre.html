@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ genre.name }} Movies{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Header -->
+    <div class="genre-header">
+        <h1>{{ genre.name }} Movies</h1>
+    </div>
+
+    <!-- Genre navigation -->
+    <div class="category-tags" style="margin-bottom:20px;">
+        {% for g in all_genres %}
+        <a href="{{ url_for('genre_page', genre_name=g.name) }}" class="category-tag {% if g.name == genre.name %}active{% endif %}">{{ g.name }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Filters -->
+    <div class="genre-filters">
+        <select onchange="window.location.href='{{ url_for('genre_page', genre_name=genre.name) }}?sort='+this.value">
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Sort by: Rating</option>
+            <option value="year" {% if sort == 'year' %}selected{% endif %}>Sort by: Year</option>
+            <option value="votes" {% if sort == 'votes' %}selected{% endif %}>Sort by: Votes</option>
+            <option value="title" {% if sort == 'title' %}selected{% endif %}>Sort by: Title</option>
+        </select>
+    </div>
+
+    <!-- Movie Grid -->
+    <div class="movie-grid">
+        {% if movies %}
+            {% for movie in movies %}
+            <div class="movie-card">
+                <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">
+                    <div class="poster">
+                        {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <div class="placeholder">{{ movie.title[:2]|upper }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="rating">
+                        <span class="star">&#9733;</span>
+                        <span>{{ movie.rating or 'N/A' }}</span>
+                    </div>
+                    <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" style="color:#fff;text-decoration:none;">{{ movie.title }}</a></h3>
+                    <span class="year">{{ movie.year }}</span>
+                    <a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}" class="watch-btn">+ Watchlist</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="grid-column:1/-1;text-align:center;padding:40px;color:#aaa;">
+                <p>No movies found in this genre.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages and total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="{{ url_for('genre_page', genre_name=genre.name, sort=sort, page=page-1) }}">&laquo; Prev</a>
+        {% else %}
+        <span class="disabled">&laquo; Prev</span>
+        {% endif %}
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="current">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('genre_page', genre_name=genre.name, sort=sort, page=p) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="{{ url_for('genre_page', genre_name=genre.name, sort=sort, page=page+1) }}">Next &raquo;</a>
+        {% else %}
+        <span class="disabled">Next &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

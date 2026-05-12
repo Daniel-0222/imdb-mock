@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Advanced Title Search{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+    <!-- Search Form -->
+    <div class="adv-search-form">
+        <h1>Advanced Title Search</h1>
+        <p style="color:#aaa;font-size:14px;margin-bottom:24px;">Search for titles by combining various criteria.</p>
+
+        <form action="{{ url_for('advanced_search') }}" method="GET" id="advSearchForm">
+
+            <!-- Genres -->
+            <div class="adv-form-section">
+                <h3>Genre</h3>
+                <select name="genre" style="padding:10px 12px;background:#252525;border:1px solid #444;border-radius:4px;color:#fff;font-size:14px;min-width:200px;">
+                    <option value="">Any Genre</option>
+                    {% for g in all_genres %}
+                    <option value="{{ g.name }}" {% if genre == g.name %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Release Date -->
+            <div class="adv-form-section">
+                <h3>Release year</h3>
+                <div class="range-inputs">
+                    <input type="number" name="year_from" placeholder="From (e.g. 1970)" value="{{ year_from }}">
+                    <span>to</span>
+                    <input type="number" name="year_to" placeholder="To (e.g. 2024)" value="{{ year_to }}">
+                </div>
+            </div>
+
+            <!-- User Rating -->
+            <div class="adv-form-section">
+                <h3>User rating</h3>
+                <div class="range-inputs">
+                    <input type="number" name="rating_from" min="1" max="10" step="0.1" placeholder="Min (1.0)" value="{{ rating_from }}">
+                    <span>to</span>
+                    <input type="number" name="rating_to" min="1" max="10" step="0.1" placeholder="Max (10.0)" value="{{ rating_to }}">
+                </div>
+            </div>
+
+            <!-- Sort By -->
+            <div class="adv-form-section">
+                <h3>Sort by</h3>
+                <select name="sort" style="padding:10px 12px;background:#252525;border:1px solid #444;border-radius:4px;color:#fff;font-size:14px;min-width:200px;">
+                    <option value="rating" {% if sort == 'rating' %}selected{% endif %}>User Rating</option>
+                    <option value="votes" {% if sort == 'votes' %}selected{% endif %}>Number of Votes</option>
+                    <option value="year" {% if sort == 'year' %}selected{% endif %}>Year</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Alphabetical</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit" style="padding:12px 32px;font-size:16px;">Search</button>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    {% if movies %}
+    <div style="margin-top:32px;">
+        <h2 style="font-size:20px;margin-bottom:16px;">Results <span style="font-size:14px;color:#aaa;">({{ movies|length }} titles)</span></h2>
+
+        {% for movie in movies %}
+        <div class="search-result-item">
+            <div class="result-poster">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                {% else %}
+                <div style="width:100%;height:100%;background:#252525;display:flex;align-items:center;justify-content:center;font-size:18px;color:#555;">{{ movie.title[:2]|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="result-info">
+                <h3><a href="{{ url_for('title_detail', imdb_id=movie.imdb_id) }}">{{ movie.title }}</a></h3>
+                <div class="result-meta">
+                    <span>{{ movie.year }}</span>
+                    {% if movie.duration_minutes %}
+                    <span>&middot; {{ movie.duration_minutes }} min</span>
+                    {% endif %}
+                </div>
+                <div class="result-actions">
+                    {% if movie.rating %}
+                    <div class="result-rating">
+                        <span class="star">&#9733;</span>
+                        <span>{{ movie.rating }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        {% if total_pages and total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('advanced_search', genre=genre, year_from=year_from, year_to=year_to, rating_from=rating_from, rating_to=rating_to, sort=sort, page=page-1) }}">&laquo; Prev</a>
+            {% else %}
+            <span class="disabled">&laquo; Prev</span>
+            {% endif %}
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="current">{{ p }}</span>
+                {% else %}
+                <a href="{{ url_for('advanced_search', genre=genre, year_from=year_from, year_to=year_to, rating_from=rating_from, rating_to=rating_to, sort=sort, page=p) }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('advanced_search', genre=genre, year_from=year_from, year_to=year_to, rating_from=rating_from, rating_to=rating_to, sort=sort, page=page+1) }}">Next &raquo;</a>
+            {% else %}
+            <span class="disabled">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
